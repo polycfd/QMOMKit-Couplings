@@ -1,0 +1,31 @@
+# The CQMOM case of cqmomTransport1D with two sizes and classical QMOM for the velocity, which reconstructs up to two velocities per size. The other
+# files in this directory differ only in node_counts and qmom_family.
+
+# The coordinates are the particle size d and the velocity u. The size uses classical QMOM with up to two nodes, and the velocity classical QMOM with
+# the node count 2, which reads the conditioned velocity moments up to order 3 and holds up to two nodes.
+[phase_space]
+names = d, u
+node_counts = 2, 2
+qmom_family = classical, classical
+# The size is the parent: CQMOM reconstructs the sizes first, then the velocities of each size.
+conditioning_order = 0, 1
+
+# Adaptive reconstruction, the default, uses fewer nodes where the moments of a cell support fewer.
+[qmom]
+adaptive = true
+
+# QMOMKit reads the initial moments of a case from [initial] or [moments]. cqmomTransport1D does not use them, since it gives every cell the exact
+# moments of its case.
+[initial]
+type = independent_product
+number_density = 1.0
+
+[initial.dimension.0]
+family = normal
+mean = 1.5
+standard_deviation = 0.5
+
+[initial.dimension.1]
+family = normal
+mean = 0.0
+standard_deviation = 0.5
