@@ -17,6 +17,8 @@ QMOMKit version.
 
 | Directory                                     | Solver              | Moment method | Physical-space discretization                                                                       |
 | --------------------------------------------- | ------------------- | ------------- | --------------------------------------------------------------------------------------------------- |
+| [CQMOM-FV-1D](CQMOM-FV-1D/README.md)       | `cqmomTransport1D`  | CQMOM         | finite volume, first order, kinetic flux                                                            |
+| [CQMOM-FV-2D](CQMOM-FV-2D/README.md)       | `cqmomTransport2D`  | CQMOM         | finite volume, first order, kinetic flux                                                            |
 | [DG-dealii-v9-8](DG-dealii-v9-8/README.md) | `qmomAdvectionDG`   | QMOM          | discontinuous Galerkin `FE_DGQ(1)` ([deal.II](https://dealii.org/) 9.8), SSP-RK3, Zhang–Shu limiter |
 | [HyQMOM-FV-1D](HyQMOM-FV-1D/README.md)     | `hyqmomTransport1D` | HyQMOM        | finite volume, first order, kinetic or HLL fluxes                                                   |
 | [OpenFOAM-v14](OpenFOAM-v14/README.md)     | `qmomAdvectionFoam` | QMOM          | finite volume (OpenFOAM-14), implicit upwind                                                        |
@@ -24,8 +26,13 @@ QMOMKit version.
 The OpenFOAM and deal.II couplings solve a population balance for an internal
 coordinate, such as the particle size, which a physical velocity carries through
 space. The HyQMOM coupling transports the moments of the particle velocity
-itself, as in a kinetic equation. The README of each coupling describes its
-model, solution strategy, cases, requirements, building and running.
+itself, as in a kinetic equation. The CQMOM couplings transport the joint
+moments of two coordinates. CQMOM-FV-1D
+transports the moments of the particle size and velocity, and its CQMOM
+reconstructs the size with classical QMOM and the velocity of each size with
+classical QMOM or HyQMOM. CQMOM-FV-2D transports the moments of the two
+components of the particle velocity in two space dimensions. The README of each coupling describes its model,
+solution strategy, cases, requirements, building and running.
 
 ## Authors
 
