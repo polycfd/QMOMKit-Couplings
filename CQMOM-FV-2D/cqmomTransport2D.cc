@@ -59,7 +59,7 @@ int main(int argc, char* argv[])
         // the values change from cell to cell.
         qmomkit::CqmomMomentData cell_moments(layout, moments.front());
         qmomkit::CqmomCase case_definition{cell_moments};
-        // An adaptive reconstruction accepts weighted points only if the smallest weight of a branch is at least rmin times its largest weight, and
+        // An adaptive reconstruction accepts weighted points only if the smallest weight of a branch is more than rmin times its largest weight, and
         // otherwise uses fewer points. With the default rmin of 1e-10, the branches of cells where the two blocks meet can hold points of negligible
         // weight far outside the velocities of the particles, which would set the time step. This code therefore accepts no weight below 1 % of the
         // largest weight of its branch.
@@ -67,7 +67,7 @@ int main(int argc, char* argv[])
         const qmomkit::CqmomPreparedCase cqmom_case(case_definition);
 
         Output output(settings, problem, mesh, exponents, moments);
-        output.write_fields(0.0, moments, exact_moments(problem, mesh, 0.0, exponents));
+        output.write_fields(0.0, moments, moments);
 
         double time = 0.0;
         std::size_t next_output = 0;

@@ -34,14 +34,15 @@ The hierarchy, the moment layout and the case are built once:
 ```cpp
 const qmomkit::PhaseSpaceHierarchy hierarchy({Nu, Nv}, {0, 1});
 const qmomkit::CqmomMomentLayout layout = qmomkit::create_cqmom_moment_layout(hierarchy);
-qmomkit::CqmomMomentData cell_moments(layout, values);
+qmomkit::CqmomMomentData cell_moments(layout, moments.front());
 qmomkit::CqmomCase case_definition{cell_moments};
 case_definition.qmom_options.rmin = 1.0e-2;
 const qmomkit::CqmomPreparedCase cqmom_case(case_definition);
 ```
 
-The conditioning order `{0, 1}` reconstructs $u$ first. `layout.required_indices` lists the exponents $(k, l)$ of the moments that CQMOM reads, and
-these are the moments that every cell stores, in the same order. In every step, `main()` does the following for each cell:
+The conditioning order `{0, 1}` reconstructs $u$ first. The case is built from the moments of the first cell, but the code uses it only for the
+hierarchy and the options of the states. `layout.required_indices` lists the exponents $(k, l)$ of the moments that CQMOM reads, and these are the
+moments that every cell stores, in the same order. In every step, `main()` does the following for each cell:
 
 1. `cell_moments.values` takes the moments of the cell, and `cqmom_case.state_candidate(cell_moments)` creates a state from them. A cell whose
    $M_{0,0}$ is below `QmomOptions::cutoff` is `empty`, has no state and sends no flux. Any other status stops the run with QMOMKit's message.
@@ -51,12 +52,12 @@ these are the moments that every cell stores, in the same order. In every step, 
 
 The default options of the case are adaptive. Where the moments of a cell support fewer weighted points than the node counts allow, for example
 because the cell holds fewer velocities, QMOMKit returns fewer weighted points. An adaptive reconstruction accepts weighted points only if the
-smallest weight of a branch is at least `rmin` times its largest weight. Where the two blocks meet, the default `rmin` of $10^{-10}$ accepts points of
-negligible weight far outside the velocities of the particles, which would set the time step, so the code sets `rmin` to $10^{-2}$.
+smallest weight of a branch is more than `rmin` times its largest weight. Where the two blocks meet, the default `rmin` of $10^{-10}$ accepts points
+of negligible weight far outside the velocities of the particles, which would set the time step, so the code sets `rmin` to $10^{-2}$.
 
-**The moments and the weighted points form one unit.** The moments of the state replace those of the cell, as QMOMKit's coupling guide prescribes for
-every host that changes moments itself. The weighted points carry the fluxes, so the transport then changes the moments of the same weighted points
-that it moves.
+**The moments and the weighted points form one unit.** The moments of the state replace those of the cell, following QMOMKit's coupling guide, which
+stores the moments of each state back into the host's storage. The weighted points carry the fluxes, so the transport then changes the moments of the
+same weighted points that it moves.
 
 ## Flux and time step
 
@@ -121,7 +122,8 @@ cd build
 - `N<Nu>x<Nv>_t<time>.vtk` with the same moments as cell data, and `N<Nu>x<Nv>.vtk.series`, which ParaView opens as one time series;
 - `N<Nu>x<Nv>_summary.txt`, the errors and other lines that the run also prints.
 
-A run that stops prints the reason, writes it into the summary file and returns 1.
+A run that stops prints the reason and returns 1. When QMOMKit cannot create the state of a cell, the run also writes the reason into the summary
+file.
 
 `plot_cqmom.py` plots $M_{0,0}$ over the domain at four output times, the exact solution in the first row and every run below it, into
 `output/figures/<case>_m00.pdf`:
@@ -133,7 +135,7 @@ python3 ../plot_cqmom.py output crossing
 ## Results
 
 ```bash
-for nodes in "1 1" "2 2" "3 3"; do ./cqmomTransport2D --case crossing --nodes $nodes; done
+for n in 1 2 3; do ./cqmomTransport2D --case crossing --nodes $n $n; done
 python3 ../plot_cqmom.py output crossing
 ```
 
