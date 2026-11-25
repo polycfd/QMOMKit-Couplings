@@ -79,7 +79,8 @@ std::vector<std::vector<double>> velocity_moments(const double start, const doub
     const double gauss_weights[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
     const std::size_t sub_intervals = 8;
     const double sub_width = mesh.h / static_cast<double>(sub_intervals);
-    // Beyond twelve standard deviations, the normal distribution holds no particles that a double can represent.
+    // Beyond twelve standard deviations, the normal distribution holds a fraction of the particles below 1e-32, far below the rounding error of the
+    // moments.
     const double slowest = mean - 12.0 * width;
     const double fastest = mean + 12.0 * width;
 

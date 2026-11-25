@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs every case with every configuration file and plots the results, after building into build/ with
+# Runs the case crossing with every configuration file and plots the results, after building into build/ with
 # cmake -S . -B build -DQMOMKIT_DIR=/path/to/qmomkit/install and cmake --build build. The output is written into build/output/<case>/ and the plots
 # into build/output/figures/.
 

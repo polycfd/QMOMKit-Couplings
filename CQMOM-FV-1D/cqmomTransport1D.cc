@@ -56,7 +56,8 @@ int main(int argc, char* argv[])
         // A cell whose M_{0,0} is below the cutoff is empty. The cutoff has no key in the configuration file and is set here, before the case is
         // prepared. The default cutoff of 1e-30 also reconstructs the nearly empty cells that numerical diffusion creates ahead of the blocks. There,
         // a size branch of negligible weight can hold weighted points far outside the velocities of the particles, which would set the time step.
-        // With the blocks at M_{0,0} = 1, the cutoff of 1e-10 leaves these cells empty.
+        // With the blocks at M_{0,0} = 1, the cutoff of 1e-10 leaves the emptiest of these cells empty, and cells just above it can still hold such
+        // points.
         case_definition.qmom_options.cutoff = 1.0e-10;
         const qmomkit::CqmomPreparedCase cqmom_case(case_definition);
 
@@ -70,7 +71,7 @@ int main(int argc, char* argv[])
         std::vector<std::vector<double>> moments = exact_moments(problem, mesh, 0.0, exponents);
 
         Output output(settings, problem, mesh, exponents, moments);
-        output.write_profiles(0.0, moments, exact_moments(problem, mesh, 0.0, exponents));
+        output.write_profiles(0.0, moments, moments);
 
         double time = 0.0;
         std::size_t next_output = 0;

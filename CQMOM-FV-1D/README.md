@@ -7,7 +7,7 @@ host uses HyQMOM as one coordinate of a CQMOM hierarchy. A QMOMKit configuration
 `cqmomTransport1D.cc` holds only `main()`, with the time loop and every call to QMOMKit, and the other files hold the parts that do not involve
 QMOMKit. The case is a crossing of two groups of particles of different sizes with an exact solution.
 
-The coupling needs a QMOMKit version whose CQMOM accepts `hyperbolic` coordinates.
+The coupling needs `hyperbolic` coordinates in CQMOM, which QMOMKit added in version 1.2.
 
 ## Model
 
@@ -78,12 +78,13 @@ cell:
 
 The cutoff has no key in the configuration file, so the code sets it before it prepares the case. Numerical diffusion carries small amounts of
 particles ahead of the blocks, and in these nearly empty cells, a size branch of negligible weight can hold weighted points far outside the velocities
-of the particles, which would set the time step. The code therefore sets the cutoff to $10^{-10}$ instead of the default $10^{-30}$. An empty cell
-keeps its moments, to which the fluxes from its neighbors add, so the transport stays conservative.
+of the particles, which would set the time step. The code therefore sets the cutoff to $10^{-10}$ instead of the default $10^{-30}$, which leaves the
+emptiest of these cells empty. Cells just above the cutoff can still hold such weighted points, which costs the runs with HyQMOM additional steps, as
+the Results section describes. An empty cell keeps its moments, to which the fluxes from its neighbors add, so the transport stays conservative.
 
-**The moments and the weighted points form one unit.** The moments of the state replace those of the cell, as QMOMKit's coupling guide prescribes for
-every host that changes moments itself. The weighted points carry the fluxes, so the transport then changes the moments of the same weighted points
-that it moves.
+**The moments and the weighted points form one unit.** The moments of the state replace those of the cell, following QMOMKit's coupling guide, which
+stores the moments of each state back into the host's storage. The weighted points carry the fluxes, so the transport then changes the moments of the
+same weighted points that it moves.
 
 ## Flux and time step
 
@@ -149,7 +150,8 @@ The configuration file `N<Nd>x<Nu>_<family>.qmom` holds the node counts $N_d$ an
   and $M_{0,1}$ as computed, `m00`, `m10` and `m01`, and exact, `exact_m00`, `exact_m10` and `exact_m01`;
 - `N<Nd>x<Nu>_<family>_summary.txt`, the errors and other lines that the run also prints.
 
-A run that stops prints the reason, writes it into the summary file and returns 1.
+A run that stops prints the reason and returns 1. When QMOMKit cannot create the state of a cell, the run also writes the reason into the summary
+file.
 
 `plot_cqmom.py` plots $M_{0,0}$ over $x$ at four output times, with the exact solution and every run in each panel, into
 `output/figures/<case>_m00.pdf`:
@@ -177,8 +179,8 @@ In every run, the two sizes keep the blocks apart, and the blocks pass through e
 classical QMOM, which reconstructs them from the velocity moments up to order 3, each block splits into two groups of particles that move apart with
 these velocities, and each block becomes two steps of $M_{0,0}$. With HyQMOM, which reconstructs them from the velocity moments up to order 2, each
 block spreads smoothly as in the exact solution. With the same node count as the classical run, HyQMOM reconstructs up to three velocities per size
-from the velocity moments up to order 4, and the error falls to half. In the sparse tails of the blocks, HyQMOM also returns weighted points of small
-weight at large velocities, so the runs with HyQMOM need more steps.
+from the velocity moments up to order 4, and the error falls to half. HyQMOM also returns weighted points of negligible weight at large velocities,
+which set the time step, so the runs with HyQMOM need more steps.
 
 All runs keep the total $M_{0,0}$ to within $10^{-12}$.
 
