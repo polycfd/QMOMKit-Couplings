@@ -10,6 +10,25 @@ The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `cqmomTransport2D` in `CQMOM-FV-2D/`, a two-dimensional coupling of the
+  CQMOM of QMOMKit: first-order finite-volume transport of the moments of the
+  two velocity components, with the kinetic flux of the weighted points that
+  CQMOM reconstructs for each cell. The case `crossing` has two blocks of
+  particles with normally distributed velocities that cross at right angles,
+  and an exact solution.
+- `cqmomTransport1D` in `CQMOM-FV-1D/`, a one-dimensional coupling of the
+  CQMOM of QMOMKit with the particle size and velocity as coordinates. CQMOM
+  reconstructs the size with classical QMOM and the velocity of each size
+  with classical QMOM or HyQMOM, as the QMOMKit configuration file of each run
+  sets. The case `crossing` has two blocks of particles of different sizes
+  that pass through each other, and an exact solution. It needs the
+  `hyperbolic` coordinates in CQMOM that QMOMKit added in version 1.2.
+- In both couplings, a plotting script, `plot_cqmom.py`, and a script that
+  makes every run of the Results section of the README and plots the
+  results, `run_all.sh`.
+
 ## [1.1.0] - 2026-11-24
 
 Tested against [QMOMKit v1.1.0](https://github.com/polycfd/QMOMKit/releases/tag/v1.1.0).
